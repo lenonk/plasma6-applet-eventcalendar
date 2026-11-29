@@ -114,14 +114,18 @@ MouseArea {
 	property int eventCount: model.events ? model.events.count : 0
 	property var eventColors: []
 	property bool useHightlightColor: eventColors.length === 0
+	readonly property string holidayMarkerColor: plasmoid.configuration.monthHolidayMarkerColor || ""
 
 	onEventCountChanged: updateEventColors()
+	onHolidayMarkerColorChanged: updateEventColors()
 	function updateEventColors() {
 		var set = {}
 		for (var i = 0; i < eventCount; i++) {
 			var eventItem = model.events.get(i)
-			if (eventItem.backgroundColor) {
-				set[eventItem.backgroundColor] = true
+			var eventColor = eventItem.calendarId === "plasma_Holidays" && holidayMarkerColor
+				? holidayMarkerColor : eventItem.backgroundColor
+			if (eventColor) {
+				set[eventColor] = true
 			}
 		}
 		eventColors = Object.keys(set)

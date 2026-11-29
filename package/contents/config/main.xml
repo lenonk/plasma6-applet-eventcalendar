@@ -191,6 +191,10 @@
 		<entry name="monthEventBadgeType" type="string">
 			<default>theme</default>
 		</entry>
+		<entry name="monthHolidayMarkerColor" type="string" stringType="color">
+			<label>Color for Plasma holiday markers. Empty uses the original event color.</label>
+			<default></default>
+		</entry>
 		<entry name="monthTodayStyle" type="string">
 			<default>theme</default>
 		</entry>
