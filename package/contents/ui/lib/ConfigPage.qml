@@ -282,6 +282,8 @@ KCM.SimpleKCM {
 	property var cfg_month_cell_radiusDefault
 	property var cfg_twoColumns
 	property var cfg_twoColumnsDefault
+	property var cfg_agendaShowWeather
+	property var cfg_agendaShowWeatherDefault
 	property var cfg_agendaWeatherOnRight
 	property var cfg_agendaWeatherOnRightDefault
 	property var cfg_agendaWeatherShowIcon

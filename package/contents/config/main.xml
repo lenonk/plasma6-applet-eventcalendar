@@ -226,6 +226,9 @@
 	</group>
 
 	<group name="Agenda">
+		<entry name="agendaShowWeather" type="bool">
+			<default>true</default>
+		</entry>
 		<entry name="twoColumns" type="bool">
 			<default>true</default>
 		</entry>

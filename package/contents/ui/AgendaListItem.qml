@@ -74,7 +74,7 @@ GridLayout {
 
 	LinkRect {
 		id: weatherLinkRect
-		visible: agendaModel.showDailyWeather
+		visible: plasmoid.configuration.agendaShowWeather !== false && agendaModel.showDailyWeather
 		Layout.alignment: Qt.AlignTop
 		Layout.column: weatherOnRight ? 2 : 0
 		Layout.minimumWidth: agendaView.dateColumnWidth

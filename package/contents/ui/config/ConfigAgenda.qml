@@ -96,6 +96,13 @@ ConfigPage {
 
 				QQC2.CheckBox {
 					Kirigami.FormData.label: ""
+					text: i18n("Show weather in agenda")
+					checked: page.cfg_agendaShowWeather === undefined ? true : !!page.cfg_agendaShowWeather
+					onToggled: page.cfg_agendaShowWeather = checked
+				}
+
+				QQC2.CheckBox {
+					Kirigami.FormData.label: ""
 					text: i18n("Show weather icon")
 					checked: page.cfg_agendaWeatherShowIcon === undefined ? true : !!page.cfg_agendaWeatherShowIcon
 					onToggled: page.cfg_agendaWeatherShowIcon = checked
