@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls as QQC2
-import QtQuick.Dialogs as Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
@@ -229,41 +228,20 @@ ConfigPage {
 					}
 				}
 
-				RowLayout {
-					Kirigami.FormData.label: i18n("Holiday marker color:")
-
-					Rectangle {
-						visible: !!page.cfg_monthHolidayMarkerColor
-						implicitWidth: Kirigami.Units.iconSizes.smallMedium
-						implicitHeight: implicitWidth
-						color: page.cfg_monthHolidayMarkerColor || "transparent"
-						border.color: Kirigami.Theme.textColor
-						border.width: 1
-					}
-
-					QQC2.Button {
-						id: holidayMarkerColorButton
-						text: page.cfg_monthHolidayMarkerColor || i18n("Original color")
-						Accessible.name: i18n("Choose holiday marker color")
-						onClicked: {
-							holidayMarkerColorDialog.selectedColor = page.cfg_monthHolidayMarkerColor || Kirigami.Theme.highlightColor
-							holidayMarkerColorDialog.open()
-						}
-					}
-
-					QQC2.Button {
-						id: resetHolidayMarkerColorButton
-						text: i18n("Reset")
-						enabled: !!page.cfg_monthHolidayMarkerColor
-						onClicked: page.cfg_monthHolidayMarkerColor = ""
-					}
+				ConfigColor {
+					Kirigami.FormData.label: ""
+					configKey: "monthHolidayMarkerColor"
+					label: i18n("Holiday markers")
+					Layout.fillWidth: true
+					enabled: page.cfg_monthEventBadgeType === "bottomBar"
 				}
 
 				QQC2.Label {
 					Kirigami.FormData.label: ""
 					Layout.fillWidth: true
 					wrapMode: Text.Wrap
-					text: i18n("Used when the calendar displays event-color bars. Applies to Plasma holidays only. Reset uses the original event color.")
+					opacity: 0.8
+					text: i18n("Plasma holidays only, with the \"Bottom bar (event color)\" indicator. Leave empty for the original color.")
 				}
 
 				RowLayout {
@@ -328,11 +306,5 @@ ConfigPage {
 				}
 			}
 		}
-	}
-
-	Dialogs.ColorDialog {
-		id: holidayMarkerColorDialog
-		title: i18n("Holiday marker color")
-		onAccepted: page.cfg_monthHolidayMarkerColor = "" + selectedColor
 	}
 }
