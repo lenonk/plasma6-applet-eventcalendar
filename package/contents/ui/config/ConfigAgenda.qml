@@ -95,14 +95,24 @@ ConfigPage {
 				Layout.fillWidth: true
 
 				QQC2.CheckBox {
+					id: showWeatherCheckBox
+					Kirigami.FormData.label: ""
+					text: i18n("Show weather in agenda")
+					checked: page.cfg_agendaShowWeather === undefined ? true : !!page.cfg_agendaShowWeather
+					onToggled: page.cfg_agendaShowWeather = checked
+				}
+
+				QQC2.CheckBox {
 					Kirigami.FormData.label: ""
 					text: i18n("Show weather icon")
 					checked: page.cfg_agendaWeatherShowIcon === undefined ? true : !!page.cfg_agendaWeatherShowIcon
 					onToggled: page.cfg_agendaWeatherShowIcon = checked
+					enabled: showWeatherCheckBox.checked
 				}
 
 				RowLayout {
 					Kirigami.FormData.label: i18n("Icon size:")
+					enabled: showWeatherCheckBox.checked
 
 					QQC2.Slider {
 						id: iconSizeSlider
@@ -126,7 +136,7 @@ ConfigPage {
 					text: i18n("Outline weather icons")
 					checked: page.cfg_showOutlines === undefined ? true : !!page.cfg_showOutlines
 					onToggled: page.cfg_showOutlines = checked
-					enabled: !!page.cfg_agendaWeatherShowIcon
+					enabled: showWeatherCheckBox.checked && !!page.cfg_agendaWeatherShowIcon
 				}
 
 				QQC2.CheckBox {
@@ -134,10 +144,12 @@ ConfigPage {
 					text: i18n("Show weather text")
 					checked: page.cfg_agendaWeatherShowText === undefined ? true : !!page.cfg_agendaWeatherShowText
 					onToggled: page.cfg_agendaWeatherShowText = checked
+					enabled: showWeatherCheckBox.checked
 				}
 
 				RowLayout {
 					Kirigami.FormData.label: i18n("Weather column:")
+					enabled: showWeatherCheckBox.checked
 
 					QQC2.ComboBox {
 						Layout.fillWidth: true
