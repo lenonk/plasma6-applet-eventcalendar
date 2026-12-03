@@ -228,6 +228,22 @@ ConfigPage {
 					}
 				}
 
+				ConfigColor {
+					Kirigami.FormData.label: ""
+					configKey: "monthHolidayMarkerColor"
+					label: i18n("Holiday markers")
+					Layout.fillWidth: true
+					enabled: page.cfg_monthEventBadgeType === "bottomBar"
+				}
+
+				QQC2.Label {
+					Kirigami.FormData.label: ""
+					Layout.fillWidth: true
+					wrapMode: Text.Wrap
+					opacity: 0.8
+					text: i18n("Plasma holidays only, with the \"Bottom bar (event color)\" indicator. Leave empty for the original color.")
+				}
+
 				RowLayout {
 					Kirigami.FormData.label: i18n("Highlight corner radius:")
 

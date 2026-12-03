@@ -260,6 +260,8 @@ KCM.SimpleKCM {
 	property var cfg_monthDayDoubleClickDefault
 	property var cfg_monthEventBadgeType
 	property var cfg_monthEventBadgeTypeDefault
+	property var cfg_monthHolidayMarkerColor
+	property var cfg_monthHolidayMarkerColorDefault
 	property var cfg_monthTodayStyle
 	property var cfg_monthTodayStyleDefault
 	property var cfg_monthCellRadius
