@@ -9,6 +9,7 @@ import "NewEventTime.js" as NewEventTime
 
 Loader {
 	id: newEventForm
+	readonly property bool isCalendarEditor: true
 	active: false
 	visible: active
 
@@ -35,6 +36,7 @@ Loader {
 					spacing: Kirigami.Units.largeSpacing
 
 				Component.onCompleted: {
+					root.activatePanelInput(newEventText)
 					newEventText.forceActiveFocus()
 					newEventFormOpened(model, calendarSelector)
 				}
@@ -77,6 +79,7 @@ Loader {
 				RowLayout {
 					PlasmaComponents3.TextField {
 						id: newEventText
+						onPressed: root.activatePanelInput(newEventText)
 						Layout.fillWidth: true
 						placeholderText: calendarSelector.selectedIsTasklist ? i18n("Eg: Call John") : i18n("Eg: 10-12 Workout")
 						onAccepted: formColumn.submit()
@@ -105,6 +108,7 @@ Loader {
 					}
 					PlasmaComponents3.TextField {
 						id: fromField
+						onPressed: root.activatePanelInput(fromField)
 						Layout.fillWidth: true
 						Layout.minimumWidth: Kirigami.Units.gridUnit * 2
 						Layout.maximumWidth: Kirigami.Units.gridUnit * 4
@@ -126,6 +130,7 @@ Loader {
 					}
 					PlasmaComponents3.TextField {
 						id: toField
+						onPressed: root.activatePanelInput(toField)
 						Layout.fillWidth: true
 						Layout.minimumWidth: Kirigami.Units.gridUnit * 2
 						Layout.maximumWidth: Kirigami.Units.gridUnit * 4

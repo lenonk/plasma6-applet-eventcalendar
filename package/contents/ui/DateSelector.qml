@@ -46,7 +46,10 @@ PlasmaComponents3.TextField {
 		})
 	}
 
-	onPressed: popup.open()
+	onPressed: {
+		root.activatePanelInput(dateSelector)
+		popup.open()
+	}
 
 	onDateSelected: function(newDateTime) {
 		setDateTime(newDateTime)

@@ -86,6 +86,7 @@ ColumnLayout {
 	}
 
 	Component.onCompleted: {
+		root.activatePanelInput(minutesTextField)
 		minutesTextField.forceActiveFocus()
 	}
 }

@@ -63,6 +63,7 @@ PlasmaComponents3.TextField {
 	}
 
 	onPressed: {
+		root.activatePanelInput(timeSelector)
 		popup.open()
 		highlightDateTime(dateTime)
 	}

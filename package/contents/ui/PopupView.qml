@@ -39,14 +39,17 @@ import "./weather/WeatherApi.js" as WeatherApi
 	}
 
 	property int padding: 0 // Assigned in main.qml
+	property bool panelMode: false
 	// QtQuick uses device-independent pixels; don't double-scale with devicePixelRatio.
 	property int spacing: Kirigami.Units.smallSpacing * 2
 	property bool isDesktopContainment: false
 	readonly property int topWidgetsCount: (showMeteogram ? 1 : 0) + (showTimer ? 1 : 0)
+	readonly property int panelTopWidgetsHeight: (showMeteogram ? topRowHeight + spacing : 0)
+		+ (showTimer ? Math.max(topRowHeight, timerView.implicitHeight) + spacing : 0)
 
 	property int topRowHeight: plasmoid.configuration.topRowHeight
 	property int bottomRowHeight: plasmoid.configuration.bottomRowHeight
-	property int singleColumnMonthViewHeight: plasmoid.configuration.monthHeightSingleColumn
+	property int singleColumnMonthViewHeight: panelMode ? Kirigami.Units.gridUnit * 11 : plasmoid.configuration.monthHeightSingleColumn
 
 	// DigitalClock LeftColumn minWidth: Kirigami.Units.gridUnit * 22
 	// DigitalClock RightColumn minWidth: Kirigami.Units.gridUnit * 14
@@ -57,9 +60,10 @@ import "./weather/WeatherApi.js" as WeatherApi
 
 	property bool singleColumn: !showAgenda || !showCalendar
 	property bool singleColumnFullHeight: !plasmoid.configuration.twoColumns && showAgenda && showCalendar && isDesktopContainment
-	property bool twoColumns: plasmoid.configuration.twoColumns && showAgenda && showCalendar
+	property bool twoColumns: !panelMode && plasmoid.configuration.twoColumns && showAgenda && showCalendar
 
 	Layout.minimumWidth: {
+		if (panelMode) return Kirigami.Units.gridUnit * 8
 		if (twoColumns) {
 			return Kirigami.Units.gridUnit * 28
 		} else {
@@ -67,6 +71,7 @@ import "./weather/WeatherApi.js" as WeatherApi
 		}
 	}
 	Layout.preferredWidth: {
+		if (panelMode) return Kirigami.Units.gridUnit * 10
 		if (twoColumns) {
 			return (leftColumnWidth + spacing + rightColumnWidth) + padding * 2
 		} else {
@@ -74,8 +79,13 @@ import "./weather/WeatherApi.js" as WeatherApi
 		}
 	}
 
-	Layout.minimumHeight: Kirigami.Units.gridUnit * 14
+	Layout.fillHeight: panelMode
+	Layout.minimumHeight: panelMode
+		? (showCalendar ? singleColumnMonthViewHeight : 0) + (showAgenda ? Kirigami.Units.gridUnit * 8 : 0)
+			+ panelTopWidgetsHeight
+		: Kirigami.Units.gridUnit * 14
 	Layout.preferredHeight: {
+		if (panelMode) return Layout.minimumHeight + (showAgenda ? Kirigami.Units.gridUnit * 9 : 0)
 		if (singleColumnFullHeight) {
 			return plasmoid.screenGeometry.height
 		} else if (singleColumn) {
@@ -114,7 +124,17 @@ import "./weather/WeatherApi.js" as WeatherApi
 		target: monthView
 		function onDateSelected(newDateTime) {
 			// logger.debug('onDateSelected', selectedDate)
+			if (popup.panelMode) {
+				agendaModel.selectedEmptyDate = new Date(NaN)
+				popup.deferredUpdateUI()
+			}
 			scrollToSelection()
+		}
+		function onDateClicked(clickedDate) {
+			if (popup.panelMode) {
+				agendaModel.selectedEmptyDate = clickedDate
+				popup.deferredUpdateUI()
+			}
 		}
 	}
 	function scrollToSelection() {
@@ -131,6 +151,10 @@ import "./weather/WeatherApi.js" as WeatherApi
 
 	onMonthViewDateChanged: {
 		logger.debug('onMonthViewDateChanged', monthViewDate)
+		if (panelMode) {
+			agendaModel.selectedEmptyDate = new Date(NaN)
+			deferredUpdateUI()
+		}
 		var startOfMonth = new Date(monthViewDate)
 		startOfMonth.setDate(1)
 		agendaModel.currentMonth = new Date(startOfMonth)
@@ -147,7 +171,7 @@ import "./weather/WeatherApi.js" as WeatherApi
 	states: [
 		State {
 			name: "calendar"
-			when: !popup.showAgenda && popup.showCalendar && !popup.showMeteogram && !popup.showTimer
+			when: !popup.panelMode && !popup.showAgenda && popup.showCalendar && !popup.showMeteogram && !popup.showTimer
 
 				PropertyChanges { target: popup
 					// Use the same size as the digitalclock popup
@@ -217,7 +241,7 @@ import "./weather/WeatherApi.js" as WeatherApi
 				Layout.maximumHeight: popup.topRowHeight
 			}
 			PropertyChanges { target: timerView
-				Layout.maximumHeight: popup.topRowHeight
+				Layout.maximumHeight: popup.panelMode ? Math.max(popup.topRowHeight, timerView.implicitHeight) : popup.topRowHeight
 			}
 			PropertyChanges { target: monthView
 				Layout.minimumHeight: popup.singleColumnMonthViewHeight
@@ -242,7 +266,7 @@ import "./weather/WeatherApi.js" as WeatherApi
 					Layout.maximumHeight: popup.topRowHeight * 1.5 // 150%
 				}
 			PropertyChanges { target: timerView
-				Layout.maximumHeight: popup.topRowHeight
+				Layout.maximumHeight: popup.panelMode ? Math.max(popup.topRowHeight, timerView.implicitHeight) : popup.topRowHeight
 			}
 		}
 	]
@@ -316,15 +340,16 @@ import "./weather/WeatherApi.js" as WeatherApi
 
 			TimerView {
 				id: timerView
+				narrowLayout: popup.panelMode
 				visible: showTimer
 				Layout.column: popup.twoColumns ? 1 : 0
 				Layout.row: popup.twoColumns ? 0 : (meteogramView.visible ? 1 : 0)
 				Layout.fillWidth: true
 				Layout.fillHeight: false
-				Layout.minimumHeight: popup.topRowHeight
+				Layout.minimumHeight: popup.panelMode ? Math.max(popup.topRowHeight, timerView.implicitHeight) : popup.topRowHeight
 				Layout.preferredWidth: popup.rightColumnWidth
-				Layout.preferredHeight: popup.topRowHeight
-				Layout.maximumHeight: popup.topRowHeight
+				Layout.preferredHeight: Layout.minimumHeight
+				Layout.maximumHeight: Layout.minimumHeight
 			}
 
 			MonthView {
@@ -334,8 +359,11 @@ import "./weather/WeatherApi.js" as WeatherApi
 				Layout.row: popup.twoColumns ? ((popup.showMeteogram || popup.showTimer) ? 1 : 0) : popup.topWidgetsCount
 				// Increase the gap between the timer preset buttons and the calendar header.
 				Layout.topMargin: timerView.visible ? popup.spacing : 0
-				headingFontScale: 1.5
-				calendarGridMargin: Kirigami.Units.smallSpacing * 2
+				headingFontLevel: panelMode ? 5 : 1
+				headingFontScale: panelMode ? 1 : 1.5
+				showTodaysDate: !panelMode
+				narrowLayout: panelMode
+				calendarGridMargin: panelMode ? 0 : Kirigami.Units.smallSpacing * 2
 				borderOpacity: plasmoid.configuration.monthShowBorder ? 0.25 : 0
 				showWeekNumbers: plasmoid.configuration.monthShowWeekNumbers
 				highlightCurrentDayWeek: plasmoid.configuration.monthHighlightCurrentDayWeek
@@ -413,6 +441,8 @@ import "./weather/WeatherApi.js" as WeatherApi
 
 			AgendaView {
 			id: agendaView
+			narrowLayout: popup.panelMode
+			footerHeight: popup.panelMode ? refreshButton.height + Kirigami.Units.smallSpacing : 0
 			visible: showAgenda
 				Layout.column: 0
 				Layout.row: popup.twoColumns ? ((popup.showMeteogram || popup.showTimer) ? 1 : 0) : (popup.topWidgetsCount + (monthView.visible ? 1 : 0))

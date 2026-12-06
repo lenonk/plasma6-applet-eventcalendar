@@ -150,6 +150,8 @@ KCM.SimpleKCM {
 	property var cfg_debuggingDefault
 	property var cfg_pin
 	property var cfg_pinDefault
+	property var cfg_inlineCalendarInVerticalPanel
+	property var cfg_inlineCalendarInVerticalPanelDefault
 	property var cfg_widgetShowMeteogram
 	property var cfg_widgetShowMeteogramDefault
 	property var cfg_widgetShowTimer

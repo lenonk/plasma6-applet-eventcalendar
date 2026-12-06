@@ -33,6 +33,7 @@ PinchArea {
 	property alias displayedDate: calendarBackend.displayedDate
 	property bool showTooltips: true
 	property bool showTodaysDate: true
+	property bool narrowLayout: false
 
 	property QtObject date
 	property date currentDate

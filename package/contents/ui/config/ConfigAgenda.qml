@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.core as PlasmaCore
 
 import ".."
 import "../lib"
@@ -150,6 +151,7 @@ ConfigPage {
 				RowLayout {
 					Kirigami.FormData.label: i18n("Weather column:")
 					enabled: showWeatherCheckBox.checked
+						&& !(plasmoid.formFactor === PlasmaCore.Types.Vertical && page.cfg_inlineCalendarInVerticalPanel)
 
 					QQC2.ComboBox {
 						Layout.fillWidth: true
