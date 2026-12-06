@@ -75,29 +75,46 @@ GridLayout {
 	LinkRect {
 		id: weatherLinkRect
 		visible: plasmoid.configuration.agendaShowWeather && agendaModel.showDailyWeather
+			&& (!agendaView.narrowLayout || showWeather)
 		Layout.alignment: Qt.AlignTop
-		Layout.column: weatherOnRight ? 2 : 0
-		Layout.minimumWidth: agendaView.dateColumnWidth
-		implicitWidth: itemWeatherColumn.implicitWidth
+		Layout.column: agendaView.narrowLayout ? 0 : (weatherOnRight ? 2 : 0)
+		Layout.row: agendaView.narrowLayout ? 1 : 0
+		Layout.fillWidth: agendaView.narrowLayout
+		Layout.minimumWidth: agendaView.narrowLayout ? 0 : agendaView.dateColumnWidth
+		implicitWidth: agendaView.narrowLayout ? 0 : itemWeatherColumn.implicitWidth
 		implicitHeight: itemWeatherColumn.implicitHeight
 
 		// readonly property int maxOffset: agendaListItem.height - height
 		// Layout.topMargin: agendaListItem.isCurrentItem ? Math.min(maxOffset, agendaListItem.scrollOffset) : 0
 
-		ColumnLayout {
+		GridLayout {
 			id: itemWeatherColumn
 			Layout.alignment: Qt.AlignTop
-			spacing: 0
+			columns: agendaView.narrowLayout ? 1 + (weatherIconItem.visible ? 1 : 0) + (itemWeatherText.visible ? 1 : 0) : 1
+			columnSpacing: agendaView.narrowLayout ? Kirigami.Units.smallSpacing : 0
+			rowSpacing: 0
+			width: agendaView.narrowLayout ? Math.max(0, parent.width - Kirigami.Units.smallSpacing * 2) : implicitWidth
 			anchors.horizontalCenter: parent.horizontalCenter
 
-						FontIcon {
+						Item {
+							id: weatherIconItem
 							visible: showWeather && plasmoid.configuration.agendaWeatherShowIcon
-							color: agendaItemIsToday ? inProgressColor : Kirigami.Theme.textColor
-					source: weatherIcon
-					width: appletConfig.agendaWeatherIconSize
-					height: appletConfig.agendaWeatherIconSize
-					showOutline: plasmoid.configuration.showOutlines
-					Layout.fillWidth: true
+					implicitWidth: agendaView.narrowLayout ? Math.max(weatherGlyph.width, weatherGlyph.childrenRect.width) : weatherGlyph.width
+					// Text outlines paint outside the label's reported bounds.
+					implicitHeight: agendaView.narrowLayout ? Math.max(weatherGlyph.height, weatherGlyph.childrenRect.height) + (weatherGlyph.showOutline ? Kirigami.Units.smallSpacing : 0) : weatherGlyph.height
+					Layout.fillWidth: !agendaView.narrowLayout
+					Layout.minimumWidth: agendaView.narrowLayout ? implicitWidth : 0
+					Layout.maximumWidth: agendaView.narrowLayout ? implicitWidth : Number.POSITIVE_INFINITY
+
+					FontIcon {
+						id: weatherGlyph
+						anchors.centerIn: parent
+						color: agendaItemIsToday ? inProgressColor : Kirigami.Theme.textColor
+						source: weatherIcon
+						width: appletConfig.agendaWeatherIconSize
+						height: appletConfig.agendaWeatherIconSize
+						showOutline: plasmoid.configuration.showOutlines
+					}
 				}
 
 					PlasmaComponents3.Label {
@@ -109,7 +126,10 @@ GridLayout {
 				font.pointSize: -1
 				font.pixelSize: appletConfig.agendaFontSize
 				font.weight: agendaItemIsToday ? inProgressFontWeight : Font.Normal
-				Layout.alignment: Qt.AlignHCenter
+				Layout.fillWidth: agendaView.narrowLayout
+				Layout.minimumWidth: agendaView.narrowLayout ? 0 : implicitWidth
+				Layout.alignment: agendaView.narrowLayout ? Qt.AlignVCenter : Qt.AlignHCenter
+				elide: agendaView.narrowLayout ? Text.ElideRight : Text.ElideNone
 			}
 
 						PlasmaComponents3.Label {
@@ -125,7 +145,7 @@ GridLayout {
 					font.pointSize: -1
 					font.pixelSize: appletConfig.agendaFontSize
 					font.weight: agendaItemIsToday ? inProgressFontWeight : Font.Normal
-					Layout.alignment: Qt.AlignHCenter
+					Layout.alignment: agendaView.narrowLayout ? Qt.AlignRight | Qt.AlignVCenter : Qt.AlignHCenter
 				}
 			}
 
@@ -143,8 +163,11 @@ GridLayout {
 
 	LinkRect {
 		Layout.alignment: Qt.AlignTop
-		Layout.column: weatherOnRight ? 0 : 1
+		Layout.column: agendaView.narrowLayout ? 0 : (weatherOnRight ? 0 : 1)
+		Layout.row: 0
+		Layout.fillWidth: agendaView.narrowLayout
 		implicitWidth: agendaView.dateColumnWidth
+		implicitHeight: itemDateColumn.implicitHeight
 
 		// readonly property int maxOffset: agendaListItem.height - height
 		// Layout.topMargin: agendaListItem.isCurrentItem ? Math.min(maxOffset, agendaListItem.scrollOffset) : 0
@@ -166,7 +189,7 @@ GridLayout {
 				font.pixelSize: appletConfig.agendaFontSize
 				font.weight: agendaItemIsToday ? inProgressFontWeight : Font.Normal
 				Layout.fillWidth: true
-				horizontalAlignment: Text.AlignRight
+				horizontalAlignment: agendaView.narrowLayout ? Text.AlignLeft : Text.AlignRight
 			}
 
 				PlasmaComponents3.Label {
@@ -178,7 +201,7 @@ GridLayout {
 				font.pixelSize: appletConfig.agendaFontSize
 				font.weight: agendaItemIsToday ? inProgressFontWeight : Font.Normal
 				Layout.fillWidth: true
-				horizontalAlignment: Text.AlignRight
+				horizontalAlignment: agendaView.narrowLayout ? Text.AlignLeft : Text.AlignRight
 			}
 		}
 
@@ -204,8 +227,11 @@ GridLayout {
 	}
 
 	ColumnLayout {
+		id: eventListColumn
 		Layout.alignment: Qt.AlignTop | Qt.AlignLeft
-		Layout.column: weatherOnRight ? 1 : 2
+		Layout.column: agendaView.narrowLayout ? 0 : (weatherOnRight ? 1 : 2)
+		Layout.row: agendaView.narrowLayout ? (weatherLinkRect.visible ? 2 : 1) : 0
+		Layout.fillWidth: true
 		spacing: appletConfig.agendaEventSpacing
 
 		NewEventForm {
@@ -247,7 +273,7 @@ GridLayout {
 	}
 
 	function getEventOffset(index) {
-		var yOffset = newEventForm.height
+		var yOffset = newEventForm.height + (agendaView.narrowLayout ? eventListColumn.y : 0)
 		for (var i = 0; i < index && i < eventsRepeater.count; i++) {
 			var item = eventsRepeater.itemAt(i)
 			if (i > 0) {

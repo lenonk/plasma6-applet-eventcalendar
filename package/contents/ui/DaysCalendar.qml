@@ -118,19 +118,22 @@ Item {
 		}
 	}
 
-	RowLayout {
+	GridLayout {
 		id: headerRow
+		columns: root.narrowLayout ? 3 : 4
 		anchors {
 			top: parent.top
 			left: parent.left
 			right: parent.right
 		}
-		spacing: Kirigami.Units.smallSpacing
+		columnSpacing: Kirigami.Units.smallSpacing
+		rowSpacing: Kirigami.Units.smallSpacing
 
 		PlasmaExtras.Heading {
 			id: heading
 
 			Layout.fillWidth: true
+			Layout.columnSpan: root.narrowLayout ? 3 : 1
 
 			level: root.headingFontLevel
 			// The default Heading scaling is a little small for the applet popup.
@@ -192,6 +195,7 @@ Item {
 
 		PlasmaComponents3.ToolButton {
 			id: previousButton
+			Layout.alignment: Qt.AlignLeft
 			icon.name: "go-previous"
 			onClicked: daysCalendar.previous()
 			property string tooltip: ''
@@ -205,6 +209,7 @@ Item {
 
 		PlasmaComponents3.ToolButton {
 			icon.name: "go-jump-today"
+			Layout.alignment: Qt.AlignHCenter
 			onClicked: root.resetToToday()
 			property string tooltip: i18nc("Reset calendar to today", "Today")
 			QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -218,6 +223,7 @@ Item {
 
 		PlasmaComponents3.ToolButton {
 			id: nextButton
+			Layout.alignment: Qt.AlignRight
 			icon.name: "go-next"
 			onClicked: daysCalendar.next()
 			property string tooltip: ''

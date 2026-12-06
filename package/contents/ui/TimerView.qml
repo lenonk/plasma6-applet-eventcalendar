@@ -11,6 +11,8 @@ Item {
 	id: timerView
 
 	property bool isSetTimerViewVisible: false
+	property bool narrowLayout: false
+	readonly property int presetButtonWidth: narrowLayout ? Kirigami.Units.gridUnit * 3 : appletConfig.timerButtonWidth
 
 	implicitHeight: timerButtonView.height
 
@@ -28,7 +30,7 @@ Item {
 
 			RowLayout {
 				id: topRow
-				spacing: Kirigami.Units.largeSpacing
+				spacing: timerView.narrowLayout ? Kirigami.Units.smallSpacing : Kirigami.Units.largeSpacing
 				property int contentsWidth: timerLabel.width + topRow.spacing + toggleButtonColumn.Layout.preferredWidth
 				property bool contentsFit: timerButtonView.width >= contentsWidth
 
@@ -44,10 +46,10 @@ Item {
 						return 'chronometer-start'
 					}
 				}
-				icon.width: Kirigami.Units.iconSizes.large
-				icon.height: Kirigami.Units.iconSizes.large
+				icon.width: timerView.narrowLayout ? Kirigami.Units.iconSizes.small : Kirigami.Units.iconSizes.large
+				icon.height: icon.width
 				font.pointSize: -1
-				font.pixelSize: appletConfig.timerClockFontHeight
+				font.pixelSize: timerView.narrowLayout ? Kirigami.Units.gridUnit : appletConfig.timerClockFontHeight
 				Layout.alignment: Qt.AlignVCenter
 				property string tooltip: {
 					var s = ""
@@ -117,14 +119,15 @@ Item {
 					id: timerRepeatsButton
 					readonly property bool isChecked: plasmoid.configuration.timerRepeats // New property to avoid checked=pressed theming.
 					icon.name: isChecked ? 'media-playlist-repeat' : 'gtk-stop'
-					text: topRow.contentsFit ? i18n("Repeat") : ""
+					text: !timerView.narrowLayout && topRow.contentsFit ? i18n("Repeat") : ""
+					Accessible.name: i18n("Repeat")
 					onClicked: {
 						plasmoid.configuration.timerRepeats = !isChecked
 					}
 
 					PlasmaCore.ToolTipArea {
 						anchors.fill: parent
-						enabled: !topRow.contentsFit
+						enabled: timerView.narrowLayout || !topRow.contentsFit
 						mainText: i18n("Repeat")
 						location: PlasmaCore.Types.LeftEdge
 					}
@@ -134,14 +137,15 @@ Item {
 					id: timerSfxEnabledButton
 					readonly property bool isChecked: plasmoid.configuration.timerSfxEnabled // New property to avoid checked=pressed theming.
 					icon.name: isChecked ? 'audio-volume-high' : 'dialog-cancel'
-					text: topRow.contentsFit ? i18n("Sound") : ""
+					text: !timerView.narrowLayout && topRow.contentsFit ? i18n("Sound") : ""
+					Accessible.name: i18n("Sound")
 					onClicked: {
 						plasmoid.configuration.timerSfxEnabled = !isChecked
 					}
 
 					PlasmaCore.ToolTipArea {
 						anchors.fill: parent
-						enabled: !topRow.contentsFit
+						enabled: timerView.narrowLayout || !topRow.contentsFit
 						mainText: i18n("Sound")
 						location: PlasmaCore.Types.LeftEdge
 					}
@@ -150,9 +154,14 @@ Item {
 			
 		}
 
-				RowLayout {
+				GridLayout {
 					id: bottomRow
-					spacing: Math.max(1, Math.round(Kirigami.Units.smallSpacing / 2))
+					Layout.fillWidth: timerView.narrowLayout
+					columns: timerView.narrowLayout
+						? Math.max(1, Math.floor((timerView.width + columnSpacing) / (timerView.presetButtonWidth + columnSpacing)))
+						: Math.max(1, defaultTimerRepeater.count)
+					columnSpacing: Math.max(1, Math.round(Kirigami.Units.smallSpacing / 2))
+					rowSpacing: columnSpacing
 
 			// onWidthChanged: console.log('row.width', width)
 
@@ -161,6 +170,7 @@ Item {
 					model: timerModel.defaultTimers
 
 				TimerPresetButton {
+					Layout.preferredWidth: timerView.presetButtonWidth
 					text: LocaleFuncs.durationShortFormat(modelData.seconds)
 					onClicked: timerModel.setDurationAndStart(modelData.seconds)
 					}
@@ -170,7 +180,9 @@ Item {
 
 	Loader {
 		id: setTimerViewLoader
+		readonly property bool isCalendarEditor: true
 		anchors.fill: parent
+		anchors.bottomMargin: timerView.narrowLayout ? Math.max(0, timerView.height - Kirigami.Units.gridUnit * 5) : 0
 		source: "TimerInputView.qml"
 		active: timerView.isSetTimerViewVisible
 		opacity: timerView.isSetTimerViewVisible ? 1 : 0

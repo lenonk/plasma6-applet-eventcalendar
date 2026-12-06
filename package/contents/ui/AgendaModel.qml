@@ -16,6 +16,8 @@ ListModel {
 
 	property int showNextNumDays: 14
 	property bool showAllDaysInMonth: true
+	property bool showEmptyDays: true
+	property date selectedEmptyDate: new Date(NaN)
 	property bool clipPastEvents: false
 	property bool clipPastEventsToday: false
 	property bool clipEventsOutsideLimits: true
@@ -322,7 +324,7 @@ ListModel {
 			}
 		}
 
-		if (currentMonthContainsToday && showNextNumDays > 0) {
+		if (showEmptyDays && currentMonthContainsToday && showNextNumDays > 0) {
 			var todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate())
 			for (var day = todayMidnight; day < nextNumDaysEndExclusive; day.setDate(day.getDate() + 1)) {
 				addAgendaItemIfMissing(agendaItemList, day)
@@ -343,6 +345,10 @@ ListModel {
 					i--
 				}
 			}
+		}
+
+		if (!isNaN(selectedEmptyDate.valueOf())) {
+			addAgendaItemIfMissing(agendaItemList, selectedEmptyDate)
 		}
 
 		// Make sure the agendaItemList is sorted.

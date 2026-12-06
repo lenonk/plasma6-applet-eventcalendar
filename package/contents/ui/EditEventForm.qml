@@ -9,6 +9,7 @@ import "Shared.js" as Shared
 
 Loader {
 	id: editEventForm
+	readonly property bool isCalendarEditor: true
 	active: false
 	visible: active
 	Layout.fillWidth: true
@@ -25,6 +26,7 @@ Loader {
 
 			Component.onCompleted: {
 				agendaScrollView.positionViewAtEvent(agendaItemIndex, eventItemIndex)
+				root.activatePanelInput(editSummaryTextField)
 				editSummaryTextField.forceActiveFocus()
 
 				logger.debugJSON('EditEventForm.event', event)
@@ -102,6 +104,7 @@ Loader {
 
 				PlasmaComponents3.TextField {
 					id: editSummaryTextField
+					onPressed: root.activatePanelInput(editSummaryTextField)
 					Layout.fillWidth: true
 					Layout.columnSpan: 2
 					placeholderText: i18n("Event Title")
@@ -194,6 +197,7 @@ Loader {
 				}
 				PlasmaComponents3.TextField {
 					id: editLocationTextField
+					onPressed: root.activatePanelInput(editLocationTextField)
 					Layout.fillWidth: true
 					placeholderText: i18n("Add location")
 					text: event && event.location || ""
@@ -225,6 +229,7 @@ Loader {
 				}
 					PlasmaComponents3.TextArea {
 					id: editDescriptionTextField
+					onPressed: root.activatePanelInput(editDescriptionTextField)
 					placeholderText: i18n("Add description")
 					text: (event && event.description) || ""
 

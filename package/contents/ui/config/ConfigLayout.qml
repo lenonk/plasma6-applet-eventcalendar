@@ -27,6 +27,13 @@ ConfigPage {
 
 	CheckBox {
 		Layout.fillWidth: true
+		text: i18n("Show calendar inline in vertical panels")
+		checked: !!page.cfg_inlineCalendarInVerticalPanel
+		onToggled: page.cfg_inlineCalendarInVerticalPanel = checked
+	}
+
+	CheckBox {
+		Layout.fillWidth: true
 		text: i18n("Show advanced sizing")
 		checked: page.showAdvancedSizing
 		onToggled: page.showAdvancedSizing = checked

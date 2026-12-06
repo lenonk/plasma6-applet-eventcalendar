@@ -5,6 +5,7 @@ import org.kde.plasma.components as PlasmaComponents3
 
 PlasmaComponents3.TextField {
 	id: timerTextField
+	onPressed: root.activatePanelInput(timerTextField)
 	Layout.fillWidth: true
 	Layout.fillHeight: true
 	font.pointSize: -1

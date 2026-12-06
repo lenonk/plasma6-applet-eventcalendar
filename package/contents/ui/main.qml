@@ -1,4 +1,5 @@
-import QtQuick 2.0
+import QtQuick
+import QtQuick.Window
 import QtQuick.Layouts 1.1
 import QtQml
 
@@ -35,6 +36,9 @@ PlasmoidItem {
 	UpcomingEvents { id: upcomingEvents }
 	AgendaModel {
 		id: agendaModel
+		clipPastEvents: root.inlinePanelMode
+		showAllDaysInMonth: !root.inlinePanelMode
+		showEmptyDays: !root.inlinePanelMode
 		eventModel: eventModel
 		timeModel: timeModel
 		Component.onCompleted: logger.debug('AgendaModel.onCompleted')
@@ -135,9 +139,14 @@ PlasmoidItem {
 
 	property Component popupComponent: PopupView {
 		id: popup
+		panelMode: root.inlinePanelMode
 
 		Component.onCompleted: {
 			logic.popup = popup
+			if (panelMode) {
+				updateToday()
+				deferredUpdateUI()
+			}
 			// The fullRepresentation can be instantiated lazily (only on first open),
 			// so the usual expanded-change handlers may never run for the initial show.
 			// Trigger a weather refresh now so the meteogram has hourly data immediately.
@@ -158,7 +167,7 @@ PlasmoidItem {
 		// * the timer widget is enabled since there's room in the top right
 		property bool isPinVisible: {
 			// plasmoid.location == PlasmaCore.Types.Floating when using plasmawindowed and when used as a desktop widget.
-			return Plasmoid.location != PlasmaCore.Types.Floating // && plasmoid.configuration.widget_show_pin
+			return !panelMode && Plasmoid.location != PlasmaCore.Types.Floating // && plasmoid.configuration.widget_show_pin
 		}
 		padding: {
 			if (isPinVisible && !(plasmoid.configuration.widgetShowTimer || plasmoid.configuration.widgetShowMeteogram)) {
@@ -188,6 +197,7 @@ PlasmoidItem {
 			logger.debug('currentTime', timeModel.currentTime)
 			monthViewDate = today
 			selectedDate = today
+			agendaModel.selectedEmptyDate = new Date(NaN)
 			scrollToSelection()
 		}
 
@@ -223,7 +233,75 @@ PlasmoidItem {
 	Plasmoid.backgroundHints: plasmoid.configuration.showBackground ? PlasmaCore.Types.StandardBackground : PlasmaCore.Types.NoBackground
 
 	property bool isDesktopContainment: Plasmoid.formFactor === PlasmaCore.Types.Planar
-	preferredRepresentation: isDesktopContainment ? fullRepresentation : compactRepresentation
+	readonly property bool isVerticalPanel: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+	readonly property bool inlinePanelMode: isVerticalPanel && plasmoid.configuration.inlineCalendarInVerticalPanel
+	onInlinePanelModeChanged: {
+		if (!inlinePanelMode) releasePanelInput()
+		agendaModel.selectedEmptyDate = new Date(NaN)
+		Qt.callLater(function() {
+			if (logic.popup) logic.popup.deferredUpdateUI()
+		})
+	}
+	property int statusBeforePanelInput: PlasmaCore.Types.UnknownStatus
+	property bool ownsPanelInput: false
+	property Item panelInputEditor: null
+	function calendarEditorForItem(item) {
+		while (item) {
+			if (item.isCalendarEditor) return item
+			item = item.parent
+		}
+		return null
+	}
+	function editorHasOpenPopup(item) {
+		if (item.popup && item.popup.visible) return true
+		for (var child of item.children) {
+			if (editorHasOpenPopup(child)) return true
+		}
+		return false
+	}
+	function checkPanelInput() {
+		if (!ownsPanelInput) return
+		var window = root.Window.window
+		if (!window || !panelInputEditor || !panelInputEditor.active
+			|| (calendarEditorForItem(window.activeFocusItem) !== panelInputEditor && !editorHasOpenPopup(panelInputEditor))) {
+			releasePanelInput()
+		}
+	}
+	function activatePanelInput(inputItem) {
+		if (!inlinePanelMode) return
+		panelInputEditor = calendarEditorForItem(inputItem)
+		// Embedded panel fields also need the panel's Wayland keyboard interactivity.
+		if (!ownsPanelInput) statusBeforePanelInput = Plasmoid.status
+		ownsPanelInput = true
+		Plasmoid.status = PlasmaCore.Types.AcceptingInputStatus
+		inputItem.forceActiveFocus()
+		Qt.callLater(function() {
+			if (root.ownsPanelInput && root.Window.window) root.Window.window.requestActivate()
+		})
+	}
+	function releasePanelInput() {
+		if (ownsPanelInput && Plasmoid.status === PlasmaCore.Types.AcceptingInputStatus) {
+			Plasmoid.status = statusBeforePanelInput
+		}
+		ownsPanelInput = false
+		panelInputEditor = null
+	}
+	Connections {
+		target: root.panelInputEditor
+		function onActiveChanged() {
+			if (root.panelInputEditor && !root.panelInputEditor.active) root.releasePanelInput()
+		}
+	}
+	Connections {
+		target: root.Window.window
+		function onActiveChanged() {
+			if (!root.Window.window.active) root.releasePanelInput()
+		}
+		function onActiveFocusItemChanged() {
+			Qt.callLater(root.checkPanelInput)
+		}
+	}
+	preferredRepresentation: isDesktopContainment || inlinePanelMode ? fullRepresentation : compactRepresentation
 	compactRepresentation: clockComponent
 	fullRepresentation: popupComponent
 

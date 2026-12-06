@@ -9,6 +9,8 @@ import "LocaleFuncs.js" as LocaleFuncs
 
 Item {
 	id: agendaView
+	property bool narrowLayout: false
+	property real footerHeight: 0
 
 	readonly property int scrollbarWidth: width - agendaScrollView.viewportWidth
 
@@ -76,6 +78,7 @@ Item {
 		ScrollView {
 			id: agendaScrollView
 			anchors.fill: parent
+			anchors.bottomMargin: agendaView.footerHeight
 			// clip: true
 			// QtQuick.Controls 2 ScrollView doesn't expose `viewport` (old API).
 			// Use the internal Flickable as the viewport reference instead.
